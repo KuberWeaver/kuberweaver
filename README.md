@@ -8,7 +8,7 @@ This file is the project documentation. Detailed reference material that used to
 
 - **Connections and hypervisors:** discovery, credentials, TLS trust and provisioning boundaries. The VMware Ubuntu example performs a create-only OVF import through an approved OpenTofu plan.
 - **SSH keys:** create, select, disable and explicitly export managed keys. Private keys never appear in list responses or in blueprint configuration.
-- **Durable state:** SQLite for the documented local installation, PostgreSQL for a durable deployment, plus an optional local encrypted vault. Backup and restore requirements are stated below.
+- **Durable state:** PostgreSQL is mandatory in the default Compose installation, with an optional local encrypted vault. Backup and restore requirements are stated below.
 - **Execution:** provider contracts for Ansible workload bricks, rootless OCI/QEMU on the controller, and replaceable inventory, notification and diagnostic providers. Environment settings and operating limits are policy-driven.
 - **Agent access and MCP:** scoped, revocable machine tokens with explicit scopes and expiry; MCP exposes typed domain tools, not shell commands.
 - **Observability:** a registry for Grafana, Uptime Kuma, Prometheus and Netdata links with probe paths, and a periodic read-only health and drift column.
@@ -209,6 +209,55 @@ Foreground alternative from this directory, with the appropriate private databas
 Lab targets must be running for deployments. The API still exposes local capabilities and explicit unavailable states when targets cannot be reached. It does not start all GNS3 nodes automatically.
 
 ## Installation and verification
+
+### New machine: Docker Compose
+
+Install Docker with the Compose plugin, clone this repository, then run in the checkout:
+
+```sh
+docker compose up --build -d --wait --wait-timeout 120
+```
+
+This builds the API and `kw` and starts a dedicated PostgreSQL 17 database. No
+host Python, manual database setup, or provider extension is required. Compose
+generates the database credentials and keeps them in a dedicated volume. Only
+the API is published, on `http://127.0.0.1:8088` (use `KW_PORT=8089` before the
+command if that host port is taken). PostgreSQL is not published to the host.
+
+Read the initial admin password locally, sign in, and rotate it:
+
+```sh
+docker compose exec app awk -F: '$1 == "admin" {print $2}' /var/lib/kuberweaver/bootstrap-credentials.txt
+docker compose exec app kw auth login --username admin
+docker compose exec app kw auth passwd
+```
+
+To use `kw` directly from your host shell instead of `docker compose exec`,
+install just the CLI from this checkout with `uv`:
+
+```sh
+uv tool install --python 3.14 .
+kw auth login --username admin
+kw auth whoami
+```
+
+The host CLI uses `http://127.0.0.1:8088` by default. If you changed the
+published port, pass `--url` before `auth login`. The CLI on the host and the
+CLI inside the container store their sessions separately.
+
+Keep the bootstrap password private. The application stores it only in the
+initial credentials file and removes the seeded value when it is rotated.
+Verify with `docker compose ps` and `/readyz`; the readiness probe requires
+PostgreSQL. For diagnostics use `docker compose logs app db`. This installs the
+controller and CLI, not ESXi or other optional execution providers.
+
+For a rebuild or an application update, take a backup and run the same `up`
+command from the same Compose project. `docker compose down` stops and removes
+containers without deleting the data. Preserve and back up the `postgres`,
+`state`, and `credentials` volumes; do not use `down --volumes` on an instance
+whose data you want to keep. A PostgreSQL major upgrade is a separate operation.
+
+### Development checkout without Docker
 
 ```sh
 uv venv .venv

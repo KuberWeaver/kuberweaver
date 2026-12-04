@@ -167,3 +167,14 @@ jobs:
           PYTHON: ${{ runner.temp }}/kwsmoke/bin/python
           KW: ${{ runner.temp }}/kwsmoke/bin/kw
         run: ops/ci/cli_smoke.sh
+
+  compose-smoke:
+    name: Fresh Compose installation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install, sign in, and verify state after recreation
+        run: ops/ci/compose_smoke.sh
