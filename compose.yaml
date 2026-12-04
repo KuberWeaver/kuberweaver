@@ -1,0 +1,56 @@
+services:
+  credentials:
+    image: ${COMPOSE_PROJECT_NAME:-kuberweaver}-controller:local
+    pull_policy: never
+    user: "0:0"
+    command: ["python", "-m", "ops.docker.bootstrap"]
+    volumes:
+      - credentials:/run/kuberweaver
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/kuberweaver/credentials/postgres-password
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - credentials:/run/kuberweaver:ro
+      - ./ops/docker/init-postgres.sh:/docker-entrypoint-initdb.d/10-kuberweaver.sh:ro
+    depends_on:
+      credentials:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "kuberweaver", "-U", "kuberweaver"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    image: ${COMPOSE_PROJECT_NAME:-kuberweaver}-controller:local
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${KW_PORT:-8088}:8088"
+    volumes:
+      - state:/var/lib/kuberweaver
+      - credentials:/run/kuberweaver:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import json, urllib.request;
+          ready = json.load(urllib.request.urlopen('http://127.0.0.1:8088/readyz', timeout=2));
+          assert ready['checks']['database'] == {'status': 'ok', 'backend': 'postgresql'}
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  credentials:
+  postgres:
+  state:
