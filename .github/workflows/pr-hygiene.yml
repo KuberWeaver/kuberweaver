@@ -1,0 +1,64 @@
+name: pr-hygiene
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: "Commits conventionnels : type(scope): message"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          re='^[0-9a-f]+ (feat|fix|docs|test|refactor|chore|ci|perf)\([a-z0-9][a-z0-9._/-]*\)!?: [^[:space:]].*$'
+
+          commits=$(git log --no-merges --format='%h %s' "$BASE..$HEAD")
+
+          if [ -z "$commits" ]; then
+            echo "Aucun commit non-merge à valider."
+            exit 0
+          fi
+
+          bad=$(printf '%s\n' "$commits" | grep -Ev "$re" || true)
+          uppercase=$(printf '%s\n' "$commits" | grep -E '[A-Z]' || true)
+          trailing_period=$(printf '%s\n' "$commits" | grep -E '\.$' || true)
+
+          if [ -n "$bad" ] || [ -n "$uppercase" ] || [ -n "$trailing_period" ]; then
+            echo "::error::Commits non conformes à Conventional Commits."
+
+            [ -z "$bad" ] || echo "$bad"
+            [ -z "$uppercase" ] || echo "Majuscules détectées : $uppercase"
+            [ -z "$trailing_period" ] || echo "Points finaux interdits : $trailing_period"
+
+            echo "Corrigez avec : git rebase -i (reword) puis git push --force-with-lease"
+            exit 1
+          fi
+
+          echo "✅ Tous les commits respectent la convention."
+
+      - name: "Description de PR liée à une issue (Closes #N)"
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if ! grep -Eiq 'Closes #[1-9][0-9]*' <<< "$PR_BODY"; then
+            echo "::error::La description de la PR doit contenir « Closes #<numéro d'issue> »."
+            exit 1
+          fi
+
+          echo "✅ PR liée à une issue."
