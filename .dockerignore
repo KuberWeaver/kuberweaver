@@ -1,0 +1,23 @@
+# Keep runtime state, credentials, git history and unrelated source out of the build context.
+**
+!Dockerfile
+!requirements.txt
+!requirements-postgresql.txt
+!pyproject.toml
+!kw/
+!kw/**
+!backend/
+!backend/**
+!modules/
+!modules/**
+!blueprints/
+!blueprints/**
+!ops/
+!ops/docker/
+!ops/docker/bootstrap.py
+!ops/docker/start.py
+**/.env*
+**/__pycache__/
+**/*.pyc
+**/roles/
+**/collections/
