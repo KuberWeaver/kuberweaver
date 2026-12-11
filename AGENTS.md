@@ -1,94 +1,27 @@
-# Working in this repository with an AI agent
+# Working on KuberWeaver
 
-Short version for a coding agent that has never seen KuberWeaver. Read the file
-that matches your task; do not read everything.
+This is a clean start, not a runnable application. `backend/` and `frontend/` are the only application directories. The sections below describe the intended design, not existing features.
 
-## Read this first, and nothing else
+## Technical direction
 
-1. `AGENTS.md` at the repository root, when it exists. It is the canonical,
-   shortest instruction set and it wins over this file.
-2. This page (`docs/AGENT_GUIDE.md`) if `AGENTS.md` does not exist yet. It is the
-   same contract in slightly more words.
-3. The README section you need (documentation index for a feature, capability
-   table before any claim).
-4. One `docs/<NAME>.md` page for the subsystem you touch.
+Build a self-hosted control plane for requesting, approving and tracking infrastructure changes. Start with one backend and one frontend. Add libraries, containers or new directories only when a reviewed change needs them.
 
-Avoid scanning whole directories. Use a pattern search with a path. Do not
-re-read files already established above.
+- `frontend/`: operator UI for submitting requests, inspecting plans, approving or rejecting them, and following jobs. Call the backend through its HTTP/JSON API only. Never call infrastructure providers directly or decide permissions in the browser.
+- `backend/`: authoritative API, authorization and request validation. Keep HTTP handlers thin: call the domain logic for planning, approval and job transitions instead of implementing those rules in handlers. Python/FastAPI is the reference from the archive, not an installed dependency. The frontend stack and persistent store are not decided by this scaffold.
+- Execution and state: put provider calls behind an adapter with a fake for tests. Keep plan revisions, approvals, job state and audit records behind backend interfaces. Use in-memory state for the first fake-provider demonstration; require durable state before connecting a real provider.
 
-## Commands that matter
+## Lifecycle and invariants
 
-```sh
-# tests, disposable state, never the live data/ directory
-state=$(mktemp -d "${TMPDIR:-$HOME/.cache}/kw-tests.XXXXXX")
-env -u KUBERWEAVER_DATABASE_URL_FILE -u KUBERWEAVER_DATABASE_URL \
-  KUBERWEAVER_STATE_DIR="$state" \
-  .venv/bin/python -m pytest tests -q --tb=short
+`request → validation → plan → explicit approval → execution → result and audit`
 
-# one file
-.venv/bin/python -m pytest tests/test_workloads.py -q
+- Plan generation and preview never change infrastructure. An approval authorizes one immutable plan revision, not future edits to that plan.
+- The backend checks authorization and the approved revision before dispatch. Missing, rejected, expired or stale approval must result in no provider call.
+- Give operations a stable job ID. Retrying or replaying a request must not execute the same job twice. Record the actor, plan revision, decision and outcome without storing credentials in logs or responses.
 
-# credential scan, tracked files and history
-python3 ops/ci/secret_scan.py --history
-```
+## First slice and teamwork
 
-```sh
-# one command: hygiene, credential scan over history, then the test suite
-python3 ops/ci/check.py
+Agree on a small API contract first: request and response shapes, plan and job identifiers, allowed transitions and error cases. Build one end-to-end slice that previews a plan, explicitly approves it and runs a fake provider. Test both successful execution and refusal paths, including that an unapproved or stale plan never reaches the provider. The frontend can start against the same contract with mock responses.
 
-# or only the fast part
-python3 ops/ci/check.py --fast
-```
+Use [CONTRIBUTING.md](CONTRIBUTING.md) to coordinate small, independently reviewable PRs. Keep real credentials and infrastructure state out of the repo and test fixtures.
 
-The full suite takes about 14 minutes when Chromium is available; browser
-acceptance tests skip themselves without it. `check.py` runs against a disposable
-state directory and never touches `data/`.
-
-## Before committing
-
-- One topic per commit. Subject `type(area): what`, lowercase, no trailing
-  period.
-- Tests must cover refusal paths, not only the happy path.
-- Never weaken admission, approval or verification to make something pass.
-- `git diff --check` clean.
-- No secret, no `data/`, no `docs/prompt/`.
-
-## What not to do
-
-- Do not add `if plugin_id` branches to the kernel. A service belongs in
-  `plugins/<id>/`, a provider or hook in `examples/extensions/<id>/`.
-- Do not document an intention as a delivered capability. If it is planned and
-  disabled, say so.
-- Do not rewrite history on `develop` or `main`.
-- Do not force-push, disable branch protection or skip checks.
-- Stop and report rather than inventing a missing contract.
-
-## Adding a service
-
-Copy `plugins/web-nginx/` (manifest plus `iac/` playbooks). Change the manifest:
-`id`, `name`, `version`, `category`, `engine`, `schema`, `defaults`,
-`implementation`, `verify.assertions`. Keep the lifecycle files
-`snapshot`/`apply`/`verify`/`rollback`/`remove`. Add refusal tests. See
-`CONTRIBUTING.md` for the field list.
-
-## Where things are
-
-| Path | Role |
-| --- | --- |
-| `backend/` | kernel, HTTP, sessions, RBAC, approvals, storage |
-| `kw/` | reference CLI over the API |
-| `plugins/<id>/` | service catalogue entries (manifest + Ansible) |
-| `examples/extensions/<id>/` | Python extensions, protocol v1 |
-| `tests/` | pytest suite |
-| `presets/` | saved multi-brick graphs |
-| `ops/ci/secret_scan.py` | credential scanner used by CI |
-
-## Repository state conventions
-
-Runtime state lives in `data/` and is never committed. Private notes live in
-`docs/prompt/` and are never committed. Downloaded Ansible roles and collections
-under `plugins/*/roles/` and `plugins/*/collections/` are never committed: the
-license of a downloaded role or collection is its own, not this project's.
-
-The project is a prototype with one maintainer. There is no merge guarantee and
-no review deadline.
+For Hermes-assisted work, use [pstack-hermes](https://github.com/EMRD95/pstack-hermes) as the engineering workflow reference: choose the playbook for the task, verify the proposed change against actual tests or checks, then review the diff. It is an optional agent tool, not a project dependency or permission to write to GitHub. Repository rules and team decisions take precedence.

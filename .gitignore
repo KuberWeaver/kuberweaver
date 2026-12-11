@@ -1,48 +1,15 @@
-.venv/
-.venv-docs/
-data/
-__pycache__/
-.pytest_cache/
-*.pyc
-*.log
+# Local credentials and environment
 .env
 .env.*
 !.env.example
-tools/
-
-# Brick roles are installed from their pinned requirements, never committed
-modules/*/*/roles/
-# Brick collections are installed from their pinned requirements, never committed
-modules/*/*/collections/
-
-# Archived reference material, kept on disk and out of Git
-archive/
-
-# Local credentials and infrastructure state, never publish
 *.pem
 *.key
-id_rsa
-id_ed25519
-*.tfstate
-*.tfstate.*
-.terraform/
-*.tfvars
-!*.tfvars.example
-*.sqlite
-*.sqlite3
-*.db
-coverage/
-.coverage
-htmlcov/
+*.p12
 
-
-*.egg-info/
-build/
+# Workstation and generated files
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
 dist/
-
-# enterprise autopilot runtime state
-ops/autopilot-enterprise/.lock
-ops/autopilot-enterprise/runner.log
-ops/autopilot-enterprise/watchdog.log
-ops/autopilot-enterprise/STOP
-ops/autopilot-enterprise/reports/
