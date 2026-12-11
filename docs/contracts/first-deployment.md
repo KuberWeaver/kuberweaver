@@ -22,6 +22,13 @@ Use this draft and the [JSON fixture](examples/first-deployment.v1.json) to deve
 
 ## Working agreement
 
-Start against the fixture, not a colleague's unmerged branch. Keep each change to one issue, branch and reviewable PR targeting `main`; link the issue with `Closes #<number>` only if the PR satisfies its acceptance criteria. Request review from the named peer. Keep one item in progress per person; review or unblock someone before picking up another. Contract changes go in a small PR with the affected producer and consumer reviewing the example together. Leave existing workflows, checks and branch rules alone.
-
-The first milestone is complete only after the separate acceptance issue has evidence from an authorized physical run. Keep raw logs private. Publish only a sanitized pass/fail summary and non-sensitive evidence references.
+Start against the fixture, not a colleague's unmerged branch. Keep each
+change to one issue, branch and reviewable PR targeting `develop`.
+Promote tested and release-ready changes from `develop` to `main` through
+a dedicated release PR. Reference the related issue in the integration
+PR; use `Closes #<number>` only on a PR targeting `main` when it fully
+satisfies the issue's acceptance criteria. Request review from the named
+peer. Keep one item in progress per person; review or unblock someone
+before picking up another. Contract changes go in a small PR with the
+affected producer and consumer reviewing the example together. Leave
+existing workflows, checks and branch rules alone.
