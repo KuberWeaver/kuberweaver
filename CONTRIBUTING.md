@@ -1,9 +1,10 @@
 # Contributing
 
 - Pick one issue or small outcome per branch (`feat/`, `fix/`, `docs/` or `chore/`). Check for overlapping work before changing a shared API contract or adding a dependency.
-- Keep pull requests small. Link the issue, describe observable acceptance criteria and report the checks you ran. Ask another team member for review before merging.
-- Target `main` under the current branch convention; change the integration target only by a documented team decision. Do not push directly to `main` or `develop`.
-- Use `type(area): summary` commit messages. Run `git diff --check`; once tests exist, run the relevant tests for both success and failure cases. Add tooling only when a change needs it.
+- Keep pull requests small. Describe the observable changes, link the related issue with `Closes #<number>`, report the checks you ran and request review from another team member.
+- Target `develop` for normal development and integration work. Promote tested and release-ready changes from `develop` to `main` through a dedicated release pull request. Do not push directly to either protected branch.
+- Use Conventional Commits in the format `type(scope): summary`. Types and scopes must be lowercase, the message must be non-empty and must not end with a period. Run `git diff --check` and, once tests exist, run the relevant tests for both success and failure cases.
+- Keep documentation and contracts aligned with implemented behavior. Coordinate changes to shared contracts with their affected contributors.
 
 Read [AGENTS.md](AGENTS.md) for the architecture and first implementation slice.
 
