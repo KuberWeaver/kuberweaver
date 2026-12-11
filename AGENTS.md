@@ -1,27 +1,30 @@
 # Working on KuberWeaver
 
-This is a clean start, not a runnable application. `backend/` and `frontend/` are the only application directories. The sections below describe the intended design, not existing features.
+This is the engineering reference for contributors and coding agents. Use [README.md](README.md) for what the project currently supports and [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and review workflow. Verify behavior against the code and tests. When a lasting architectural decision or working agreement changes, update this guide in the same pull request.
 
-## Technical direction
+## Architecture and responsibilities
 
-Build a self-hosted control plane for requesting, approving and tracking infrastructure changes. Start with one backend and one frontend. Add libraries, containers or new directories only when a reviewed change needs them.
+KuberWeaver is a self-hosted control plane for planning, approving and tracking infrastructure changes. Keep the boundaries clear as the project grows:
 
-- `frontend/`: operator UI for submitting requests, inspecting plans, approving or rejecting them, and following jobs. Call the backend through its HTTP/JSON API only. Never call infrastructure providers directly or decide permissions in the browser.
-- `backend/`: authoritative API, authorization and request validation. Keep HTTP handlers thin: call the domain logic for planning, approval and job transitions instead of implementing those rules in handlers. Python/FastAPI is the reference from the archive, not an installed dependency. The frontend stack and persistent store are not decided by this scaffold.
-- Execution and state: put provider calls behind an adapter with a fake for tests. Keep plan revisions, approvals, job state and audit records behind backend interfaces. Use in-memory state for the first fake-provider demonstration; require durable state before connecting a real provider.
+- `frontend/` owns the operator experience: submitting requests, reviewing plans and decisions, and following jobs. It uses the backend API. It does not enforce permissions, contact providers directly or receive provider credentials.
+- `backend/` owns authorization, validation and workflow state. Keep HTTP handlers thin and put business rules for plans, approvals and job transitions in the domain or application layer. Agree on request and response shapes, identifiers, errors and state transitions before changing the API contract.
+- Keep provider-specific behavior behind adapters so the workflow can be tested without real infrastructure. Keep plans, approvals, job state and audit records under backend ownership. Use durable state for real operations; use fakes and disposable state in tests.
 
-## Lifecycle and invariants
+## Execution invariants
 
 `request → validation → plan → explicit approval → execution → result and audit`
 
-- Plan generation and preview never change infrastructure. An approval authorizes one immutable plan revision, not future edits to that plan.
-- The backend checks authorization and the approved revision before dispatch. Missing, rejected, expired or stale approval must result in no provider call.
-- Give operations a stable job ID. Retrying or replaying a request must not execute the same job twice. Record the actor, plan revision, decision and outcome without storing credentials in logs or responses.
+- Planning and previews must not change infrastructure. Approval applies to a single immutable plan revision; a changed plan requires a new approval.
+- Enforce authorization and verify the approved revision on the backend before dispatch. A missing, rejected, expired or stale approval must never reach an execution adapter.
+- Identify each job consistently. Retries must not repeat side effects. Record the actor, plan revision, decision and outcome without exposing credentials or private infrastructure data in logs, responses or fixtures.
 
-## First slice and teamwork
+## How to make changes
 
-Agree on a small API contract first: request and response shapes, plan and job identifiers, allowed transitions and error cases. Build one end-to-end slice that previews a plan, explicitly approves it and runs a fake provider. Test both successful execution and refusal paths, including that an unapproved or stale plan never reaches the provider. The frontend can start against the same contract with mock responses.
+1. Read the issue and the relevant implementation and tests. Agree on the expected outcome and coordinate changes to shared contracts before coding in parallel.
+2. Keep one reviewable outcome per branch and PR. Follow the existing structure and naming; avoid unrelated refactors and do not overwrite someone else's work. Add dependencies, abstractions or directories only when a concrete change needs them.
+3. Test the behavior you change. Cover both success and refusal paths, and assert that rejected operations have no side effects. Use fakes for provider calls in automated tests. Never weaken validation, authorization, approval or verification to make a test pass.
+4. Review the diff, run `git diff --check` and the relevant project checks, and report what you actually ran and what remains unverified. Update affected contracts and user-facing documentation. Describe supported behavior, not planned capabilities, as available.
 
-Use [CONTRIBUTING.md](CONTRIBUTING.md) to coordinate small, independently reviewable PRs. Keep real credentials and infrastructure state out of the repo and test fixtures.
+## Working with coding agents
 
-For Hermes-assisted work, use [pstack-hermes](https://github.com/EMRD95/pstack-hermes) as the engineering workflow reference: choose the playbook for the task, verify the proposed change against actual tests or checks, then review the diff. It is an optional agent tool, not a project dependency or permission to write to GitHub. Repository rules and team decisions take precedence.
+Use [pstack-hermes](https://github.com/EMRD95/pstack-hermes) as an optional reference for Hermes-assisted design, implementation, testing and review. Choose the playbook that fits the task and verify results against the actual code and checks. It is not a project dependency and grants no permission to publish changes. Repository rules and team decisions take precedence.
