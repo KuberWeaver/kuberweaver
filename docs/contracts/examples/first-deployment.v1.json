@@ -1,0 +1,25 @@
+{
+  "contract_version": 1,
+  "request": {"blueprint_ref": "demo-web:v1", "connector_ref": "fixture-lab", "requester": "fixture-operator"},
+  "apply_plan": {
+    "deployment_id": "demo-a", "plan_id": "plan-a", "revision": 1, "operation": "apply",
+    "blueprint_ref": "demo-web:v1", "connector_ref": "fixture-lab", "adapter_ref": "fixture-adapter:v1",
+    "modules": [
+      {"ref": "fixture-vm:v1", "quantity": 1, "monthly_unit_minor": 1200},
+      {"ref": "fixture-web:v1", "quantity": 1, "monthly_unit_minor": 300}
+    ],
+    "estimate": {"currency": "EUR", "period": "month", "amount_minor": 1500}
+  },
+  "apply_decision": {"plan_id": "plan-a", "revision": 1, "operation": "apply", "deployment_id": "demo-a", "digest": "sha256:52fd5e02baf9ad455bb9f5ad8eafbea4f228832e334a7b8d8a73aa1f6cca5b9a", "reviewer": "fixture-reviewer", "decision": "approved"},
+  "retire_plan": {
+    "deployment_id": "demo-a", "plan_id": "plan-r", "revision": 1, "operation": "retire",
+    "connector_ref": "fixture-lab", "adapter_ref": "fixture-adapter:v1", "owned_resource_ids": ["vm-a", "web-a"]
+  },
+  "retire_decision": {"plan_id": "plan-r", "revision": 1, "operation": "retire", "deployment_id": "demo-a", "digest": "sha256:d9d1cb5261e3afda299a2e42d30a30cd7a2988678738187b347759329801cf06", "reviewer": "fixture-reviewer", "decision": "approved"},
+  "observations": {
+    "expected_http_status_after_apply": 200,
+    "owned_resources_after_apply": {"demo-a": ["vm-a", "web-a"], "demo-b": ["vm-b"]},
+    "owned_resources_after_retire": {"demo-a": [], "demo-b": ["vm-b"]},
+    "refusals_with_zero_new_dispatches": ["missing approval", "wrong revision", "different digest", "expired decision", "unauthorized reviewer", "requester approves own plan", "approval reused for another job"]
+  }
+}
