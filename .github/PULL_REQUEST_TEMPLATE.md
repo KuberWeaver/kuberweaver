@@ -1,49 +1,54 @@
-## Contexte
+## Context
 
-<!-- Pourquoi cette PR ? Quel problème résout-elle ? -->
+<!-- Why is this PR needed? What problem does it solve? -->
 
-## Issue liée
+## Linked issue
 
 Closes #<number>
 
-## Ce qui change
+<!-- For an intermediate PR, replace the line above with:
+     Refs #<number>
+     Use Closes when the PR completes the issue.
+     Use Refs when further work is required. -->
 
-<!-- Décrire les changements fonctionnels ou techniques observables. -->
+## Changes
+
+<!-- Describe the observable functional or technical changes. -->
 
 -
 
-## Comment tester
+## How to test
 
-<!-- Indiquer les commandes exactes que le relecteur peut copier-coller,
-     ainsi que les résultats attendus et obtenus. -->
+<!-- Provide exact commands reviewers can copy and paste,
+     along with the expected and actual results. -->
 
 ```bash
-# Commandes de test
+# Test commands
 ```
 
 ## Documentation
 
-- [ ] Documentation mise à jour si nécessaire.
-- [ ] Aucun changement documentaire nécessaire.
+- [ ] Documentation updated where necessary.
+- [ ] No documentation changes required.
 
 ## Checklist
 
-- [ ] Mes commits respectent `type(scope): message` (minuscules, message non vide, sans point final).
-- [ ] Les critères d'acceptation de l'issue liée sont respectés.
-- [ ] Les tests et vérifications pertinents ont été exécutés.
-- [ ] Aucun changement sans rapport avec cette PR n'est inclus.
+- [ ] My commits follow `type(scope): message` (lowercase, non-empty message, no trailing period).
+- [ ] The linked issue's acceptance criteria are met.
+- [ ] Relevant tests and checks have been run.
+- [ ] No unrelated changes are included.
 
-### Sécurité
+### Security
 
-- [ ] Aucun secret, mot de passe ou token dans le code, les fixtures ou les logs.
-- [ ] Les conteneurs concernés tournent en non-root et sans capabilities inutiles.
-- [ ] Les versions des images sont maîtrisées (pas de `latest`).
-- [ ] Les Actions tierces utilisées sont épinglées sur un SHA complet.
+- [ ] No secrets, passwords, or tokens are included in the code, fixtures, or logs.
+- [ ] Relevant containers run as non-root and without unnecessary capabilities.
+- [ ] Container image versions are pinned (no `latest`).
+- [ ] Third-party GitHub Actions are pinned to a full commit SHA.
 
-## Pour le relecteur
+## For reviewers
 
-<!-- Un « LGTM » seul ne suffit pas : indiquez ce que vous avez vérifié,
-     posez une question ou proposez une amélioration. -->
+<!-- A standalone "LGTM" is not sufficient: describe what you checked,
+     ask a question, or suggest an improvement. -->
 
-- [ ] Les changements répondent au besoin de l'issue.
-- [ ] Les tests et les aspects de sécurité pertinents ont été examinés.
+- [ ] The changes address the linked issue.
+- [ ] Relevant tests and security aspects have been reviewed.
