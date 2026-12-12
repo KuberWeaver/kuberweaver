@@ -1,0 +1,64 @@
+name: pr-hygiene
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: "Conventional commits: type(scope): message"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          re='^[0-9a-f]+ (feat|fix|docs|test|refactor|chore|ci|perf)\([a-z0-9][a-z0-9._/-]*\)!?: [^[:space:]].*$'
+
+          commits=$(git log --no-merges --format='%h %s' "$BASE..$HEAD")
+
+          if [ -z "$commits" ]; then
+            echo "No non-merge commits to validate."
+            exit 0
+          fi
+
+          bad=$(printf '%s\n' "$commits" | grep -Ev "$re" || true)
+          uppercase=$(printf '%s\n' "$commits" | grep -E '[A-Z]' || true)
+          trailing_period=$(printf '%s\n' "$commits" | grep -E '\.$' || true)
+
+          if [ -n "$bad" ] || [ -n "$uppercase" ] || [ -n "$trailing_period" ]; then
+            echo "::error::Commits do not comply with Conventional Commits."
+
+            [ -z "$bad" ] || echo "$bad"
+            [ -z "$uppercase" ] || echo "Uppercase characters detected: $uppercase"
+            [ -z "$trailing_period" ] || echo "Trailing periods are not allowed: $trailing_period"
+
+            echo "Fix them with: git rebase -i (reword), then git push --force-with-lease"
+            exit 1
+          fi
+
+          echo "✅ All commits follow the convention."
+
+      - name: "Pull request issue reference (Closes #N or Refs #N)"
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if ! grep -Eiq '(^|[^[:alnum:]_])(Closes|Refs)[[:space:]]+#[1-9][0-9]*([^[:alnum:]_]|$)' <<< "$PR_BODY"; then
+            echo "::error::The pull request description must contain « Closes #<number> » or « Refs #<number> »."
+            exit 1
+          fi
+
+          echo "✅ Pull request is linked to an issue."

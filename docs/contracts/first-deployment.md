@@ -25,10 +25,19 @@ Use this draft and the [JSON fixture](examples/first-deployment.v1.json) to deve
 Start against the fixture, not a colleague's unmerged branch. Keep each
 change to one issue, branch and reviewable PR targeting `develop`.
 Promote tested and release-ready changes from `develop` to `main` through
-a dedicated release PR. Reference the related issue in the integration
-PR; use `Closes #<number>` only on a PR targeting `main` when it fully
-satisfies the issue's acceptance criteria. Request review from the named
-peer. Keep one item in progress per person; review or unblock someone
-before picking up another. Contract changes go in a small PR with the
-affected producer and consumer reviewing the example together. Leave
-existing workflows, checks and branch rules alone.
+a dedicated release PR. Reference the related issue in every PR description.
+Use `Closes #<number>` only when the PR fully satisfies the issue's
+acceptance criteria. Use `Refs #<number>` when the PR contributes to the
+issue but further work or validation remains.
+
+Since `develop` is the default branch, merging a PR targeting `develop`
+with `Closes #<number>` automatically closes the linked issue. Using
+`Refs #<number>` preserves traceability without closing the issue.
+A release PR targeting `main` must also retain the relevant issue
+references, although merging into `main` does not automatically close
+the issue.
+
+Request review from the named peer. Keep one item in progress per person;
+review or unblock someone before picking up another. Contract changes go
+in a small PR with the affected producer and consumer reviewing the
+example together. Leave existing workflows, checks and branch rules alone.
