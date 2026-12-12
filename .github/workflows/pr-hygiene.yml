@@ -52,12 +52,12 @@ jobs:
 
           echo "✅ Tous les commits respectent la convention."
 
-      - name: "Description de PR liée à une issue (Closes #N)"
+      - name: "Description de PR liée à une issue (Closes #N ou Refs #N)"
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          if ! grep -Eiq 'Closes #[1-9][0-9]*' <<< "$PR_BODY"; then
-            echo "::error::La description de la PR doit contenir « Closes #<numéro d'issue> »."
+          if ! grep -Eiq '(^|[^[:alnum:]_])(Closes|Refs)[[:space:]]+#[1-9][0-9]*([^[:alnum:]_]|$)' <<< "$PR_BODY"; then
+            echo "::error::La description de la PR doit contenir « Closes #<number> » ou « Refs #<number> »."
             exit 1
           fi
 
