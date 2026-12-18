@@ -6,12 +6,11 @@ readme = "README.md"
 authors = [
     { name = "Priyank Solanki", email = "psolanki@condorcet93.fr" }
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.128.8",
     "pydantic>=2.13.5",
     "python-dotenv>=1.2.1",
-    "sqlalchemy>=2.0.59",
 ]
 
 [dependency-groups]
