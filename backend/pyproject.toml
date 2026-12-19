@@ -1,0 +1,20 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Priyank Solanki", email = "psolanki@condorcet93.fr" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.128.8",
+    "pydantic>=2.13.5",
+    "python-dotenv>=1.2.1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=8.4.2",
+]
