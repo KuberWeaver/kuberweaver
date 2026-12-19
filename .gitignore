@@ -41,11 +41,15 @@ coverage.xml
 # Frontend dependencies, caches and build output
 node_modules/
 .npm/
+npm-debug.log*
 .pnpm-store/
+pnpm-debug.log*
 .yarn/cache/
 .yarn/unplugged/
 .yarn/build-state.yml
 .yarn/install-state.gz
+yarn-debug.log*
+yarn-error.log*
 .eslintcache
 .stylelintcache
 .vite/
@@ -55,10 +59,14 @@ node_modules/
 *.tsbuildinfo
 coverage/
 dist/
+dist-ssr/
 /build/
 /backend/build/
 /frontend/build/
 /frontend/out/
+logs
+lerna-debug.log*
+*.local
 
 # OpenTofu / Terraform local state and overrides
 .terraform/
