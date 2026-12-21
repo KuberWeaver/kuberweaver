@@ -1,75 +1,131 @@
-# React + TypeScript + Vite
+# KuberWeaver Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The KuberWeaver frontend is the operator-facing web application. It provides the foundation for managing and monitoring deployment plans through the KuberWeaver API.
 
-Currently, two official plugins are available:
+The application is built with React, TypeScript and Vite.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
 
-## React Compiler
+- **React** – UI library.
+- **TypeScript** – Static type checking.
+- **Vite** – Development server and build tool.
+- **ESLint** – Code quality and consistency.
+- **npm** – Dependency management.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Requirements
 
-## Expanding the ESLint configuration
+Make sure the following tools are installed:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Node.js 22 LTS** (22.12.0 or newer).
+- **npm 10** or newer.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+You can check your installed versions with:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+node --version
+npm --version
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Getting Started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### 1. Install dependencies
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+From the `frontend/` directory, run:
 
+```bash
+npm ci
 ```
+
+This installs the dependencies defined in `package-lock.json`.
+
+### 2. Start the development server
+
+```bash
+npm run dev
+```
+
+Vite starts the development server. Open the URL displayed in your terminal, usually:
+
+```text
+http://localhost:5173
+```
+
+The application supports hot module replacement (HMR), so changes are reflected automatically during development.
+
+## Available Scripts
+
+Run the following commands from the `frontend/` directory.
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts the development server. |
+| `npm run lint` | Runs ESLint checks. |
+| `npm run build` | Builds the application for production. |
+| `npm run preview` | Previews the production build locally. |
+| `npm run test` | Runs the frontend test suite (once configured). |
+
+## Project Structure
+
+```text
+frontend/
+├── public/             # Static public assets
+├── src/
+│   ├── assets/         # Application assets
+│   ├── components/     # Reusable UI components
+│   ├── App.tsx         # Root application component
+│   ├── App.css         # Application styles
+│   ├── index.css       # Global styles
+│   └── main.tsx        # Application entry point
+├── .nvmrc              # Node.js version
+├── index.html          # HTML entry point
+├── package.json        # Dependencies and scripts
+├── package-lock.json   # Dependency lockfile
+├── tsconfig.json       # TypeScript configuration
+├── vite.config.ts      # Vite configuration
+└── eslint.config.js    # ESLint configuration
+```
+
+## Code Quality
+
+Before submitting changes, run:
+
+```bash
+npm run lint
+npm run build
+```
+
+Both commands should complete successfully.
+
+## Production Build
+
+To generate an optimized production build:
+
+```bash
+npm run build
+```
+
+The generated files are placed in the `dist/` directory.
+
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
+## Development Guidelines
+
+- Use TypeScript for application code.
+- Prefer reusable and maintainable React components.
+- Keep components focused on a single responsibility.
+- Follow the existing ESLint configuration.
+- Do not commit generated files such as `node_modules/` or `dist/`.
+- Keep `package-lock.json` committed to ensure reproducible dependency installations.
+- Never commit secrets, credentials or environment-specific configuration.
+
+## Backend Integration
+
+The frontend is intended to communicate with the KuberWeaver backend through its public API.
+
+The web application should use the API for deployment plan and status information rather than communicating directly with infrastructure providers.
+
+Backend integration will be implemented as the API contracts and frontend features become available.
