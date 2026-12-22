@@ -64,7 +64,7 @@ dist-ssr/
 /backend/build/
 /frontend/build/
 /frontend/out/
-logs
+/logs/
 lerna-debug.log*
 *.local
 

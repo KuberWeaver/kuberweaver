@@ -16,7 +16,7 @@ The application is built with React, TypeScript and Vite.
 
 Make sure the following tools are installed:
 
-- **Node.js 22 LTS** (22.12.0 or newer).
+- **Node.js 24 LTS** 
 - **npm 10** or newer.
 
 You can check your installed versions with:
