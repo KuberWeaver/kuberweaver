@@ -1,0 +1,107 @@
+name: kuberweaver-local
+
+x-app-defaults: &app-defaults
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=64m
+  restart: "no"
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  frontend:
+    <<: *app-defaults
+    image: kuberweaver-frontend:local
+    build:
+      context: ./frontend
+
+    ports:
+      - "127.0.0.1:${RC_PORT:-8080}:8080"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - edge
+      - application
+
+  backend:
+    <<: *app-defaults
+    image: kuberweaver-backend:local
+    build:
+      context: ./backend
+
+    environment:
+      DATABASE_URL: "postgresql://kuberweaver:${KUBERWEAVER_DB_PASSWORD:?Required}@postgres:5432/kuberweaver_dev"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - application
+      - data
+
+  postgres:
+    image: postgres:17.12-trixie@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+
+    environment:
+      POSTGRES_DB: kuberweaver_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      KUBERWEAVER_DB_PASSWORD: ${KUBERWEAVER_DB_PASSWORD:?Required}
+
+    volumes:
+      - postgres-rc-data:/var/lib/postgresql/data
+      - type: bind
+        source: ./infra/postgres/init.sql
+        target: /docker-entrypoint-initdb.d/01-init.sql
+        read_only: true
+        bind:
+          create_host_path: false
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$${KUBERWEAVER_DB_PASSWORD}"
+          psql -h 127.0.0.1 -U kuberweaver
+          -d kuberweaver_dev -w
+          -v ON_ERROR_STOP=1 -Atqc 'SELECT 1'
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+    security_opt:
+      - no-new-privileges:true
+
+    restart: "no"
+
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - data
+
+networks:
+  edge:
+  application:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  postgres-rc-data:

@@ -1,0 +1,13 @@
+*
+!app/
+!app/**
+!pyproject.toml
+!uv.lock
+!.python-version
+!README.md
+
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.pem
+**/*.key
