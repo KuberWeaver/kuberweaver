@@ -24,3 +24,20 @@ justification and peer review.
 
 Exposed credentials must be revoked or rotated
 before repository history cleanup.
+
+## Dependency update policy
+
+Dependabot pull requests follow the same review and security
+requirements as human-authored pull requests.
+
+Maintainers must link each update to a relevant issue,
+review its compatibility and validate all required checks.
+
+Automatic merging and security control bypasses are not allowed.
+
+Docker Compose image updates are managed by Dependabot.
+Dockerfile dependency coverage must be added alongside
+the corresponding Dockerfiles.
+
+Container image vulnerability scanning is handled separately
+by the CI pipeline.
