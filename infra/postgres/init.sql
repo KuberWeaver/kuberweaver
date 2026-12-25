@@ -1,0 +1,15 @@
+\set ON_ERROR_STOP on
+\getenv app_password KUBERWEAVER_DB_PASSWORD
+
+CREATE ROLE kuberweaver
+    WITH LOGIN
+    NOSUPERUSER
+    NOCREATEDB
+    NOCREATEROLE
+    NOREPLICATION
+    NOBYPASSRLS
+    PASSWORD :'app_password';
+
+ALTER DATABASE kuberweaver_dev OWNER TO kuberweaver;
+
+REVOKE CONNECT ON DATABASE kuberweaver_dev FROM PUBLIC;
