@@ -35,6 +35,69 @@ These directories document where each part of the design belongs. A directory co
 - `extensions/` — plugins that add capabilities such as connectors for infrastructure targets without changing the backend core.
 - `tests/` — checks for the deployment lifecycle, including rejecting unapproved or altered plans, verifying the deployed service and confirming that removal leaves other deployments untouched.
 
+## Local development environment
+
+### Prerequisites
+
+- Docker Engine or Docker Desktop
+- Docker Compose
+
+### Start PostgreSQL
+
+Copy `.env.example` to `.env`, then run:
+
+```bash
+docker compose -f compose.dev.yaml up -d --wait
+```
+
+### Optional database administration
+
+Start PostgreSQL with pgAdmin:
+
+```bash
+docker compose -f compose.dev.yaml --profile tools up -d --wait
+```
+
+pgAdmin is available at http://localhost:5050.
+Use the credentials defined in `.env`.
+
+The KuberWeaver database connection is preconfigured.
+Use `KUBERWEAVER_DB_PASSWORD` to connect.
+
+### Database connection
+
+| Parameter | Value |
+| --- | --- |
+| Host | `127.0.0.1` |
+| Port | `5432` by default |
+| Database | `kuberweaver_dev` |
+| Username | `kuberweaver` |
+| Password | `KUBERWEAVER_DB_PASSWORD` |
+
+### Stop the environment
+
+```bash
+docker compose -f compose.dev.yaml --profile tools down
+```
+
+Database data is preserved across container recreation.
+
+### Reset the development environment
+
+Warning: this permanently deletes local PostgreSQL data
+and pgAdmin configuration.
+
+```bash
+docker compose -f compose.dev.yaml --profile tools down -v
+```
+
+### Security
+
+This environment is intended for local development only.
+Published ports are bound to the loopback interface.
+Never use production credentials or data in this environment.
+Do not commit `.env` files.
+
 ## Contributing
 
 - [AGENTS.md](AGENTS.md) — architecture and engineering practices.
