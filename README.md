@@ -104,3 +104,58 @@ Do not commit `.env` files.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — branch, review and test conventions.
 - [SUPPORT.md](SUPPORT.md) and [SECURITY.md](SECURITY.md) — how to report issues.
 - [LICENSE](LICENSE) and [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) — licensing terms.
+
+## Local containerized control plane
+
+This environment builds and runs a local release candidate.
+It is not intended for production deployment.
+
+It is independent of `compose.dev.yaml` and uses its own
+PostgreSQL volume.
+
+Copy `.env.example` to `.env` if it does not already exist.
+
+### Build and start
+
+```bash
+docker compose -f compose.local.yaml config --quiet
+docker compose -f compose.local.yaml up -d --build --wait
+```
+
+The web interface is available at http://localhost:8080
+by default. The port can be configured through `LOCAL_PORT`.
+
+### Supported architecture
+
+The local release candidate has been validated on `linux/amd64`.
+Other architectures have not been tested yet.
+
+### Verify services
+
+```bash
+docker compose -f compose.local.yaml ps
+curl -fsS http://localhost:8080/healthz
+curl -fsS http://localhost:8080/api/health
+```
+
+The frontend and API health endpoints verify process liveness.
+They do not guarantee application-level database readiness.
+
+### Stop
+
+```bash
+docker compose -f compose.local.yaml down
+```
+
+PostgreSQL data is preserved across container recreation.
+
+### Security
+
+- Application containers run as non-root.
+- Application containers use read-only root filesystems.
+- Unnecessary Linux capabilities are dropped.
+- Only the frontend port is published on the loopback interface.
+- PostgreSQL and the backend are not directly exposed.
+- Base images are pinned by digest.
+- Never use production credentials or data.
+- Do not commit `.env` files.
