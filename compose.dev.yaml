@@ -1,0 +1,83 @@
+name: kuberweaver-dev
+
+services:
+  postgres:
+    image: postgres:17.12-trixie@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+
+    environment:
+      POSTGRES_DB: kuberweaver_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      KUBERWEAVER_DB_PASSWORD: ${KUBERWEAVER_DB_PASSWORD:?Required}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$${KUBERWEAVER_DB_PASSWORD}"
+          psql -h 127.0.0.1 -U kuberweaver
+          -d kuberweaver_dev -w
+          -v ON_ERROR_STOP=1 -Atqc 'SELECT 1'
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+    security_opt:
+      - no-new-privileges:true
+
+    restart: "no"
+
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  pgadmin:
+    image: dpage/pgadmin4:9.20@sha256:be5b963a2c81bef2aef121e88d0258842b9594f096d83eb95ab6b11f071e1077
+
+    profiles:
+      - tools
+
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-}
+      PGADMIN_DISABLE_POSTFIX: "1"
+      PGADMIN_LISTEN_PORT: "5050"
+
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:5050"
+
+    volumes:
+      - pgadmin-dev-data:/var/lib/pgadmin
+      - ./infra/pgadmin/servers.json:/pgadmin4/servers.json:ro
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    restart: "no"
+
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  postgres-dev-data:
+  pgadmin-dev-data:
