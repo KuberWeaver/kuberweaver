@@ -1,6 +1,6 @@
 # ADR 0001: First web deployment on Proxmox VE
 
-**Proposed for review** · [#20](https://github.com/KuberWeaver/kuberweaver/issues/20) · Owner: EMRD95 · Reviewer: alex-267
+**Accepted** · [#20](https://github.com/KuberWeaver/kuberweaver/issues/20) · Owner: EMRD95 · Reviewer: alex-267
 
 An operator needs a temporary web service. With separate tickets and scripts, it is hard to tell which resources an approval covers. The first demonstration must answer one question: **can we remove deployment A while deployment B keeps serving HTTP?**
 
