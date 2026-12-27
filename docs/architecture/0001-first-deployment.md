@@ -61,11 +61,13 @@ flowchart TD
 | EMRD95 · #28 | Blueprint, authorized connector and estimate → immutable plan revision and digest | Reject unresolved inputs. Planning never changes infrastructure. |
 | alex-267 · #25, #17 | Actor, scope, deployment, operation, revision and digest → single-use decision | Block dispatch on missing, stale, expired, self-approved or reused decisions. |
 | nayren23 · #13 | Admitted revision and job key → durable status and audit | A retry returns the existing job. Reconcile uncertain outcomes before further action. |
-| L4KK4S · #24, #16 | Pinned definitions and admitted operation → owned IDs and verification result | Report failure to the worker. Never delete a resource without proof of ownership. |
+| L4KK4S · catalog content (#24) | VM and service definitions → versioned blueprint and a synthetic handoff example agreed with nayren23 | Reject unresolved versions. The blueprint does not provision infrastructure. |
+| nayren23 · OpenTofu (#16) | Approved VM inputs → owned Proxmox VM IDs and a ready target reference for Ansible. A separately approved retirement removes only that deployment's VM. | Preserve ownership records. Do not start configuration if provisioning fails or delete anything without proof of ownership. |
+| L4KK4S · Ansible (#52) | Ready target for the same deployment and pinned service inputs → NGINX configuration and HTTP verification result | Report configuration or HTTP failure to the worker. Keep the VM in inventory; Ansible never creates or deletes VMs. |
 
 ## How to judge the result
 
-1. **Lab qualification (#26).** EMRD95, L4KK4S and vjvld verify capacity, isolation, API permissions and cleanup limits. Stop if TLS trust or scoped write access is missing. Test HTTP up and down only on an authorized disposable service. This is not product acceptance.
+1. **Lab qualification (#26).** EMRD95 and vjvld verify capacity and isolation with nayren23 (VM permissions and cleanup limits) and L4KK4S (service reachability). Stop if TLS trust or scoped write access is missing. Test HTTP up and down only on an authorized disposable service. This is not product acceptance.
 2. **Integration (#12).** Use the real CLI, API and PostgreSQL with simulated provider transport. Check that refusals produce zero new calls and that a restart preserves inventory and audit records. Label the result simulated.
 3. **Physical acceptance (#18).** Start with a healthy control deployment B. Request A through `kwi`. EMRD95 records seconds from accepted request to first HTTP 200, time waiting for approval, and the number of manual interventions beyond required approvals. After a separately approved retirement, verify that `demo-a` has no remaining resources at the provider or in the active inventory. Check that `demo-b` retains its resources and still returns HTTP 200. An unreachable A alone is not proof of removal.
 
