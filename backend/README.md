@@ -20,6 +20,14 @@ uv sync
 uv run fastapi dev app/main.py
 ```
 
+The server listens on port 8000 by default. Set `PORT` to use another one:
+
+```bash
+PORT=9000 uv run fastapi dev app/main.py
+```
+
+The [local process contract](../docs/contracts/local-process.md) describes the settings and endpoints that other tools can rely on.
+
 The API documentation is available at:
 
 http://127.0.0.1:8000/docs
@@ -37,6 +45,8 @@ Expected response:
   "status": "ok"
 }
 ```
+
+This only shows that the process answers, not that a database or provider is ready. To check it with the CLI, see the [CLI README](../cli/README.md).
 
 ## Run tests
 

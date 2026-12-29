@@ -16,7 +16,7 @@ When a request moves through tickets and separate scripts, it can be hard to tel
 
 The MVP is a lab demonstration on an existing, authorized target. It is intended to show that an operator can request a temporary web service through the CLI and the self-hosted API, that unapproved or changed plans are rejected before execution, and that an HTTP check and an isolated teardown produce evidence tied to the deployment.
 
-The planned command for the KuberWeaver CLI is `kwi`.
+The KuberWeaver CLI is `kwi`. It can currently check that the API is running and show versions; see the [CLI README](cli/README.md). Requesting a deployment is not available yet.
 
 Public-cloud provisioning, container orchestration, Windows support and high availability are outside this first milestone. A production web portal is not required for the CLI pilot.
 
@@ -27,6 +27,7 @@ The design uses one API for authorization, planning and execution. Both the CLI 
 These directories document where each part of the design belongs. A directory containing only `.gitkeep` is a placeholder, not an implemented feature.
 
 - `backend/` — the control plane API and its rules: authorization, planning, approval, execution, inventory and audit.
+- `cli/` — `kwi`, the command-line client of the API.
 - `frontend/` — the operator interface for requesting deployments, reviewing plans and following jobs through the API.
 - `modules/` — the catalog of reusable infrastructure and service definitions, with their parameters and declared costs.
   - `modules/ressources/` — definitions of infrastructure resources to provision, such as a virtual machine.
