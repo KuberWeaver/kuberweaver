@@ -10,3 +10,10 @@ def test_health_check():
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_version_matches_the_application_metadata():
+    response = client.get("/version")
+
+    assert response.status_code == 200
+    assert response.json() == {"version": app.version}

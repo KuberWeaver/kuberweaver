@@ -7,6 +7,7 @@ This is the engineering reference for contributors and coding agents. Use [READM
 KuberWeaver is a self-hosted control plane for planning, approving and tracking infrastructure changes. Keep the boundaries clear as the project grows:
 
 - `frontend/` owns the operator experience: submitting requests, reviewing plans and decisions, and following jobs. It uses the backend API. It does not enforce permissions, contact providers directly or receive provider credentials.
+- `cli/` owns `kwi`, a thin command-line client. It uses the backend API over HTTP and follows the same limits as the frontend: no permission decisions, provider access or provider credentials.
 - `backend/` owns authorization, validation and workflow state. Keep HTTP handlers thin and put business rules for plans, approvals and job transitions in the domain or application layer. Agree on request and response shapes, identifiers, errors and state transitions before changing the API contract.
 - Keep provider-specific behavior behind adapters so the workflow can be tested without real infrastructure. Keep plans, approvals, job state and audit records under backend ownership. Use durable state for real operations; use fakes and disposable state in tests.
 
