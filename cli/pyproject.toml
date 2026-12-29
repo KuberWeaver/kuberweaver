@@ -1,0 +1,22 @@
+[project]
+name = "kwi"
+version = "0.1.0"
+description = "Command-line client for the KuberWeaver API."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+kwi = "kwi.main:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
