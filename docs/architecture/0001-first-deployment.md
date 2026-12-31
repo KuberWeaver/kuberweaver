@@ -33,9 +33,9 @@ Integrate changes into `develop`. Reserve `develop` → `main` for release PRs. 
 | Proposed owner | Input → output | On failure |
 | --- | --- | --- |
 | nayren23 · release authority (#29, #9) | Validated release revision and approved version tag → traceable image digest | Withhold publication if validation fails. |
-| L4KK4S · environment definitions (#30) | Digest, configuration and migration revisions, secret references → reviewed declaration | Reject floating images and incomplete references. |
+| nayren23 · environment definitions (#30) | Digest, configuration and migration revisions, secret references → reviewed declaration | Reject floating images and incomplete references. |
 | nayren23 · reconciliation (#31) | Reviewed declaration → observed revision, digest and health | Report failure to EMRD95. Never promote an unhealthy revision. |
-| EMRD95 · lab owner and promotion (#26, #32) | Passing integration smoke test, compatible migration, lab window and independent approval from alex-267 → same digest verified in the lab | Stop. Review a revert if compatible; otherwise hand off recovery to vjvld (#33). |
+| EMRD95 · lab owner and promotion (#26, #32) | Passing integration smoke test, compatible migration, lab window and independent approval from alex-267 → same digest verified in the lab | Stop. Review a revert if compatible; otherwise hand off recovery to L4KK4S (#33). |
 
 ## 2 · Run a workload through the deployed product
 
@@ -57,18 +57,19 @@ flowchart TD
 | Owner | Input → output | If the step fails |
 | --- | --- | --- |
 | PriyankSolanki · #21, #14 | `kwi` request → API deployment ID, plan and status | Return an explicit error. The client never calls the provider. |
-| vjvld · #23, #15, #27 | Versioned modules and prices → validated catalog, monthly estimate and durable records | Reject unknown prices or mixed currencies. An explicit zero is valid. |
+| EMRD95 · #23 | Versioned module and blueprint definitions → validated catalog and examples | Reject invalid values or unresolved references. An explicit zero price is valid. |
+| alex-267 · #15, #27 | Declared prices and stored records → monthly estimate and durable records | Reject unknown prices or mixed currencies. An explicit zero is valid. |
 | EMRD95 · #28 | Blueprint, authorized connector and estimate → immutable plan revision and digest | Reject unresolved inputs. Planning never changes infrastructure. |
 | alex-267 · #25, #17 | Actor, scope, deployment, operation, revision and digest → single-use decision | Block dispatch on missing, stale, expired, self-approved or reused decisions. |
 | nayren23 · #13 | Admitted revision and job key → durable status and audit | A retry returns the existing job. Reconcile uncertain outcomes before further action. |
-| L4KK4S · catalog content (#24) | VM and service definitions → versioned blueprint and a synthetic handoff example agreed with nayren23 | Reject unresolved versions. The blueprint does not provision infrastructure. |
+| nayren23 · catalog content (#24) | VM and service definitions → versioned blueprint and a synthetic handoff example agreed with EMRD95 | Reject unresolved versions. The blueprint does not provision infrastructure. |
 | nayren23 · OpenTofu (#16) | Approved VM inputs → owned Proxmox VM IDs and a ready target reference for Ansible. A separately approved retirement removes only that deployment's VM. | Preserve ownership records. Do not start configuration if provisioning fails or delete anything without proof of ownership. |
-| L4KK4S · Ansible (#52) | Ready target for the same deployment and pinned service inputs → NGINX configuration and HTTP verification result | Report configuration or HTTP failure to the worker. Keep the VM in inventory; Ansible never creates or deletes VMs. |
+| nayren23 · Ansible (#52) | Ready target for the same deployment and pinned service inputs → NGINX configuration and HTTP verification result | Report configuration or HTTP failure to the worker. Keep the VM in inventory; Ansible never creates or deletes VMs. |
 
 ## How to judge the result
 
-1. **Lab qualification (#26).** EMRD95 and vjvld verify capacity and isolation with nayren23 (VM permissions and cleanup limits) and L4KK4S (service reachability). Stop if TLS trust or scoped write access is missing. Test HTTP up and down only on an authorized disposable service. This is not product acceptance.
+1. **Lab qualification (#26).** EMRD95 verifies capacity and isolation with nayren23 (VM permissions and cleanup limits); L4KK4S verifies service reachability. Stop if TLS trust or scoped write access is missing. Test HTTP up and down only on an authorized disposable service. This is not product acceptance.
 2. **Integration (#12).** Use the real CLI, API and PostgreSQL with simulated provider transport. Check that refusals produce zero new calls and that a restart preserves inventory and audit records. Label the result simulated.
-3. **Physical acceptance (#18).** Start with a healthy control deployment B. Request A through `kwi`. EMRD95 records seconds from accepted request to first HTTP 200, time waiting for approval, and the number of manual interventions beyond required approvals. After a separately approved retirement, verify that `demo-a` has no remaining resources at the provider or in the active inventory. Check that `demo-b` retains its resources and still returns HTTP 200. An unreachable A alone is not proof of removal.
+3. **Physical acceptance (#18).** Start with a healthy control deployment B. Request A through `kwi`. L4KK4S records seconds from accepted request to first HTTP 200, time waiting for approval, and the number of manual interventions beyond required approvals. After a separately approved retirement, verify that `demo-a` has no remaining resources at the provider or in the active inventory. Check that `demo-b` retains its resources and still returns HTTP 200. An unreachable A alone is not proof of removal.
 
 Keep #18 open until an independent reviewer checks the physical evidence. Publish only a sanitized result with the tested revision and evidence reference. This proposal authorizes no lab changes.
