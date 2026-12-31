@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request, Response, status
+from fastapi import Depends, HTTPException, Path, Request, Response, status
 
 from .identity import IdentityProvider, Principal
 from .policy import Action, authorize
@@ -47,26 +47,26 @@ def clear_session_cookie(response: Response) -> None:
     )
 
 
-def logout_session(request: Request, response: Response) -> None:
+def logout_session(request: Request, response: Response) -> bool:
+    clear_session_cookie(response)
     if request.method.upper() not in {"POST", "DELETE"}:
-        raise HTTPException(
-            status_code=status.HTTP_405_METHOD_NOT_ALLOWED,
-            detail="Logout requires a state-changing method",
-        )
+        response.status_code = status.HTTP_405_METHOD_NOT_ALLOWED
+        return False
 
     session_id = request.cookies.get(SESSION_COOKIE_NAME)
-    if session_id:
-        provider: IdentityProvider | None = getattr(request.app.state, "identity_provider", None)
-        if provider is None:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Identity provider is not configured",
-            )
-        if provider.from_session(session_id, request.method, request.headers.get(CSRF_HEADER_NAME)) is None:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
-        provider.revoke_session(session_id)
+    if not session_id:
+        return True
 
-    clear_session_cookie(response)
+    provider: IdentityProvider | None = getattr(request.app.state, "identity_provider", None)
+    if provider is None:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return False
+    if provider.from_session(session_id, request.method, request.headers.get(CSRF_HEADER_NAME)) is None:
+        response.status_code = status.HTTP_401_UNAUTHORIZED
+        return False
+
+    provider.revoke_session(session_id)
+    return True
 
 
 def authenticate_request(request: Request) -> Principal:
@@ -100,7 +100,7 @@ def authenticate_request(request: Request) -> Principal:
 
 def require_action(action: Action):
     def dependency(
-        pool_id: str,
+        pool_id: Annotated[str, Path()],
         principal: Annotated[Principal, Depends(authenticate_request)],
     ) -> Principal:
         if not authorize(principal, action, pool_id):

@@ -166,6 +166,78 @@ class AuthorizationTests(unittest.TestCase):
         self.assertIsNone(resolver.from_agent_token(token))
         self.assertFalse(authorize(principal, Action.APPROVE_PLAN, "pool-a"))
 
+    def test_unknown_roles_are_denied_without_exception(self) -> None:
+        principal = Principal(
+            actor_id="user-1",
+            pool_id="pool-a",
+            product_roles=frozenset({"unknown-product-role"}),
+            technical_roles=frozenset({"unknown-technical-role"}),
+            scopes=frozenset(),
+            auth_method="session",
+            verified=True,
+        )
+
+        self.assertFalse(authorize(principal, Action.REQUEST_PLAN, "pool-a"))
+
+    def test_technician_requires_explicit_requester_or_reviewer_grant(self) -> None:
+        technician_requester = Principal(
+            actor_id="tech-requester",
+            pool_id="pool-a",
+            product_roles=frozenset({ProductRole.TECHNICIAN}),
+            technical_roles=frozenset({TechnicalRole.REQUESTER}),
+            scopes=frozenset(),
+            auth_method="session",
+            verified=True,
+        )
+        technician_reviewer = Principal(
+            actor_id="tech-reviewer",
+            pool_id="pool-a",
+            product_roles=frozenset({ProductRole.TECHNICIAN}),
+            technical_roles=frozenset({TechnicalRole.REVIEWER}),
+            scopes=frozenset(),
+            auth_method="session",
+            verified=True,
+        )
+
+        self.assertTrue(authorize(technician_requester, Action.REQUEST_PLAN, "pool-a"))
+        self.assertFalse(authorize(technician_requester, Action.APPROVE_PLAN, "pool-a"))
+        self.assertTrue(authorize(technician_reviewer, Action.APPROVE_PLAN, "pool-a"))
+        self.assertFalse(authorize(technician_reviewer, Action.REQUEST_PLAN, "pool-a"))
+
+    def test_naive_expiry_timestamps_are_rejected(self) -> None:
+        principal = Principal(
+            actor_id="human-1",
+            pool_id="pool-a",
+            product_roles=frozenset({ProductRole.USER}),
+            technical_roles=frozenset(),
+            scopes=frozenset(),
+            auth_method="session",
+            verified=True,
+        )
+        naive_expiry = datetime.now() + timedelta(minutes=5)
+        session = Session("naive", principal, "csrf", naive_expiry, False)
+        credential = AgentCredential(
+            Principal(
+                actor_id="agent-1",
+                pool_id="pool-a",
+                product_roles=frozenset(),
+                technical_roles=frozenset({TechnicalRole.WORKER}),
+                scopes=frozenset({"pool:pool-a:job:read"}),
+                auth_method="agent_token",
+                verified=True,
+            ),
+            naive_expiry,
+            False,
+        )
+        token = "kwt-naive"
+        resolver = IdentityResolver(
+            FakeSessionStore({"naive": session}),
+            FakeAgentCredentialStore({IdentityResolver.hash_agent_token(token): credential}),
+        )
+
+        self.assertIsNone(resolver.from_session("naive", "GET", None))
+        self.assertIsNone(resolver.from_agent_token(token))
+
     def test_session_can_be_revoked_through_identity_provider(self) -> None:
         principal = Principal(
             actor_id="human-1",

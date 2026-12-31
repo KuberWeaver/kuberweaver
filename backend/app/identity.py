@@ -4,7 +4,7 @@ import hashlib
 import hmac
 import secrets
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import StrEnum
 from typing import Protocol
 
@@ -87,7 +87,7 @@ class IdentityResolver:
 
     def from_session(self, session_id: str, method: str, csrf_token: str | None) -> Principal | None:
         session = self._sessions.find_active(session_id)
-        if session is None or session.revoked or session.expires_at <= _now():
+        if session is None or session.revoked or _is_expired(session.expires_at):
             return None
         if not session.principal.verified or session.principal.auth_method != "session":
             return None
@@ -100,7 +100,7 @@ class IdentityResolver:
         if not token:
             return None
         credential = self._agent_credentials.find_by_token_hash(self.hash_agent_token(token))
-        if credential is None or credential.revoked or credential.expires_at <= _now():
+        if credential is None or credential.revoked or _is_expired(credential.expires_at):
             return None
         principal = credential.principal
         if not principal.verified or principal.auth_method != "agent_token":
@@ -117,7 +117,11 @@ def generate_agent_token() -> str:
     return secrets.token_urlsafe(32)
 
 
-def _now() -> datetime:
-    from datetime import timezone
+def _is_expired(expires_at: datetime) -> bool:
+    if expires_at.tzinfo is None or expires_at.utcoffset() is None:
+        return True
+    return expires_at.astimezone(timezone.utc) <= _now()
 
+
+def _now() -> datetime:
     return datetime.now(timezone.utc)

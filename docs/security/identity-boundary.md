@@ -25,13 +25,13 @@ A route opts into authentication and authorization with `require_action(action)`
 - the `kwi_session` cookie, verified by the configured `IdentityProvider`; unsafe HTTP methods require `X-CSRF-Token`; or
 - an `Authorization: Bearer <agent-token>` credential, resolved by the configured provider. Bearer authentication does not require CSRF.
 
-The request body is not an identity source. The dependency returns 401 for missing or invalid credentials, 403 for a verified identity that lacks the action or pool permission, and 503 when the application has no identity provider configured. The protected handler/provider is not called after any of these refusals.
+The request body is not an identity source. The dependency returns 401 for missing or invalid credentials, 403 for a valid identity that lacks the action or pool permission, and 503 when the application has no identity provider configured. If a provider returns a principal with `verified=False`, policy rejects it with 403 before the handler/provider is called. Protected routes must expose `{pool_id}` as a path parameter; a query-string pool ID is not accepted.
 
 Session cookies are issued with `HttpOnly`, `SameSite=Lax`, path `/`, and a positive lifetime. `Secure` is controlled by `COOKIE_SECURE` (defaults to `true`; set it to `false` only for local HTTP development). Logout verifies CSRF, revokes the server-side session, and expires the cookie with the same attributes. A future login flow must issue a fresh session identifier; no login/session-issuance endpoint exists in this slice.
 
 Agent tokens are generated from 32 random bytes. Only their SHA-256 hash is intended for persistence; the plaintext token must be shown once at issuance and must never be logged. Since generated tokens have high entropy, a fast cryptographic hash is appropriate for lookup. No token plaintext is logged by this code.
 
-`IdentityResolver` checks session and credential expiry/revocation. `SessionStore` and `AgentCredentialStore` are interfaces; durable PostgreSQL implementations and migrations are not part of this slice and must be coordinated with issue #27.
+`IdentityResolver` checks session and credential expiry/revocation. Expiration values must be timezone-aware; naive timestamps are rejected fail-closed. The #27 PostgreSQL store should use `TIMESTAMPTZ` for expiry columns and return timezone-aware UTC values. `SessionStore` and `AgentCredentialStore` are interfaces; durable PostgreSQL implementations and migrations are not part of this slice and must be coordinated with issue #27.
 
 ## Local tests versus lab identity
 

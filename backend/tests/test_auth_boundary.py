@@ -68,8 +68,8 @@ class ApiAuthorizationTests(unittest.TestCase):
 
         @self.app.post("/logout")
         def logout(request: Request, response: Response) -> dict[str, str]:
-            logout_session(request, response)
-            return {"status": "logged_out"}
+            logged_out = logout_session(request, response)
+            return {"status": "logged_out" if logged_out else "logout_rejected"}
 
         self.client = TestClient(self.app)
 
@@ -144,12 +144,22 @@ class ApiAuthorizationTests(unittest.TestCase):
         self.assertIn("secure", cookie)
         self.assertIn("samesite=lax", cookie)
 
+    def test_logout_with_invalid_session_expires_dead_cookie(self) -> None:
+        identity_provider = self.app.state.identity_provider
+        self.client.cookies.set("kwi_session", "expired-session")
+        response = self.client.post("/logout", headers={"X-CSRF-Token": "csrf-ok"})
+
+        self.assertEqual(response.status_code, 401)
+        self.assertIn("max-age=0", response.headers["set-cookie"].lower())
+        self.assertEqual(identity_provider.revoked_sessions, [])
+
     def test_logout_without_csrf_does_not_revoke_session(self) -> None:
         identity_provider = self.app.state.identity_provider
         self.client.cookies.set("kwi_session", "verified-session")
         response = self.client.post("/logout")
 
         self.assertEqual(response.status_code, 401)
+        self.assertIn("max-age=0", response.headers["set-cookie"].lower())
         self.assertEqual(identity_provider.revoked_sessions, [])
 
     def test_session_cookie_is_http_only_secure_and_same_site(self) -> None:
@@ -198,6 +208,59 @@ class ApiAuthorizationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(identity_provider.agent_calls, ["verified-agent-token"])
         self.assertEqual(identity_provider.session_calls, [])
+
+    def test_require_action_uses_path_pool_and_rejects_missing_path_scope(self) -> None:
+        from app.auth import require_action
+
+        app = FastAPI()
+        plan_provider = FakePlanProvider()
+        identity_provider = FakeIdentityProvider(
+            Principal(
+                actor_id="normalized-user",
+                pool_id="pool-a",
+                product_roles=frozenset({ProductRole.USER}),
+                technical_roles=frozenset(),
+                scopes=frozenset(),
+                auth_method="session",
+                verified=True,
+            )
+        )
+        app.state.identity_provider = identity_provider
+
+        @app.post("/plans")
+        def request_plan(
+            principal: Principal = Depends(require_action(Action.REQUEST_PLAN)),
+        ) -> dict[str, str]:
+            return plan_provider.request_plan(principal, "pool-a")
+
+        client = TestClient(app)
+        client.cookies.set("kwi_session", "verified-session")
+        response = client.post(
+            "/plans?pool_id=pool-a",
+            headers={"X-CSRF-Token": "csrf-ok"},
+        )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(plan_provider.calls, [])
+
+    def test_unverified_provider_principal_is_refused_as_forbidden(self) -> None:
+        self.app.state.identity_provider.principal = Principal(
+            actor_id="unverified-user",
+            pool_id="pool-a",
+            product_roles=frozenset({ProductRole.USER}),
+            technical_roles=frozenset(),
+            scopes=frozenset(),
+            auth_method="session",
+            verified=False,
+        )
+        self.client.cookies.set("kwi_session", "verified-session")
+        response = self.client.post(
+            "/pools/pool-a/plans",
+            headers={"X-CSRF-Token": "csrf-ok"},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.provider.calls, [])
 
     def test_agent_request_requires_exact_action_scope(self) -> None:
         identity_provider = self.app.state.identity_provider

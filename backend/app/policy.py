@@ -59,16 +59,16 @@ def authorize(principal: Principal | None, action: Action, pool_id: str) -> bool
         return False
 
     if principal.auth_method == "session":
-        if any(action in PRODUCT_ROLE_ACTIONS[role] for role in principal.product_roles):
+        if any(action in PRODUCT_ROLE_ACTIONS.get(role, frozenset()) for role in principal.product_roles):
             return True
     elif principal.auth_method != "agent_token":
         return False
 
     effective_roles = set(principal.technical_roles)
     for product_role in principal.product_roles:
-        effective_roles.update(PRODUCT_ROLE_TECHNICAL_ROLES[product_role])
+        effective_roles.update(PRODUCT_ROLE_TECHNICAL_ROLES.get(product_role, frozenset()))
 
-    if not any(action in ROLE_ACTIONS[role] for role in effective_roles):
+    if not any(action in ROLE_ACTIONS.get(role, frozenset()) for role in effective_roles):
         return False
 
     if principal.auth_method == "agent_token":
