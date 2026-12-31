@@ -67,7 +67,8 @@ class ApiAuthorizationTests(unittest.TestCase):
             return self.provider.request_plan(principal, pool_id)
 
         @self.app.post("/logout")
-        def logout(request: Request, response: Response) -> dict[str, str]:
+        @self.app.get("/logout")
+        def logout_get(request: Request, response: Response) -> dict[str, str]:
             logged_out = logout_session(request, response)
             return {"status": "logged_out" if logged_out else "logout_rejected"}
 
@@ -130,6 +131,15 @@ class ApiAuthorizationTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 503)
         self.assertEqual(self.provider.calls, [])
+
+    def test_get_logout_does_not_clear_session_cookie(self) -> None:
+        identity_provider = self.app.state.identity_provider
+        self.client.cookies.set("kwi_session", "verified-session")
+        response = self.client.get("/logout")
+
+        self.assertEqual(response.status_code, 405)
+        self.assertNotIn("set-cookie", response.headers)
+        self.assertEqual(identity_provider.revoked_sessions, [])
 
     def test_logout_revokes_session_and_expires_cookie(self) -> None:
         identity_provider = self.app.state.identity_provider

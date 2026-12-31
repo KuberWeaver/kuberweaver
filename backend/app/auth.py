@@ -48,11 +48,11 @@ def clear_session_cookie(response: Response) -> None:
 
 
 def logout_session(request: Request, response: Response) -> bool:
-    clear_session_cookie(response)
     if request.method.upper() not in {"POST", "DELETE"}:
         response.status_code = status.HTTP_405_METHOD_NOT_ALLOWED
         return False
 
+    clear_session_cookie(response)
     session_id = request.cookies.get(SESSION_COOKIE_NAME)
     if not session_id:
         return True
