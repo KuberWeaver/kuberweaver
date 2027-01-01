@@ -1,0 +1,8 @@
+{
+  "id": "example-http",
+  "version": "1.0.0",
+  "owner": "nayren23",
+  "parameters": {
+    "port": {"type": "integer", "required": true}
+  }
+}
