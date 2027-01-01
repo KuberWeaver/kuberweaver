@@ -53,3 +53,5 @@ This only shows that the process answers, not that a database or provider is rea
 ```bash
 uv run pytest
 ```
+
+The PostgreSQL repositories, migration rules and real-database test setup are documented in the [PostgreSQL storage boundary](../docs/storage/postgresql.md). Without `TEST_DATABASE_URL`, the regular suite skips the PostgreSQL integration tests.
