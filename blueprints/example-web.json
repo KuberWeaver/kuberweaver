@@ -1,0 +1,21 @@
+{
+  "id": "example-web",
+  "version": "1",
+  "owner": "EMRD95",
+  "steps": [
+    {
+      "id": "http",
+      "module": "example-http",
+      "version": "1.0.0",
+      "inputs": {"port": 8080},
+      "requires": ["vm"]
+    },
+    {
+      "id": "vm",
+      "module": "example-vm",
+      "version": "1.0.0",
+      "inputs": {"name": "demo", "vcpus": 1},
+      "requires": []
+    }
+  ]
+}

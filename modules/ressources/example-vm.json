@@ -1,0 +1,10 @@
+{
+  "id": "example-vm",
+  "version": "1.0.0",
+  "owner": "nayren23",
+  "parameters": {
+    "name": {"type": "string", "required": true},
+    "vcpus": {"type": "integer", "required": true}
+  },
+  "price": {"amount_minor": 0, "currency": "EUR"}
+}
