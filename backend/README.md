@@ -53,3 +53,5 @@ This only shows that the process answers, not that a database or provider is rea
 ```bash
 uv run pytest
 ```
+
+The current backend identity and authorization boundary is documented in [identity-boundary.md](../docs/security/identity-boundary.md).
